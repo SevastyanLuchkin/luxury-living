@@ -90,32 +90,32 @@ public class CatalogController {
                             .orElseGet(() -> categoryRepository.save(new Category().setTitle(row.getCategory())));
                     brand.getCategory().add(category);
 
-                    if (StringUtils.hasText(row.getType())) {
-                        Type type = typeRepository.findByTitleIgnoreCase(row.getType())
-                                .orElseGet(() -> typeRepository.save(new Type().setTitle(row.getType())));
-                        category.getTypes().add(type);
-                    }
+//                    if (StringUtils.hasText(row.getType())) {
+//                        Type type = typeRepository.findByTitleIgnoreCase(row.getType())
+//                                .orElseGet(() -> typeRepository.save(new Type().setTitle(row.getType())));
+//                        category.getTypes().add(type);
+//                    }
                     return brandRepository.save(brand);
                 })
                 .distinct()
                 .collect(Collectors.toMap(Brand::getTitle, Function.identity(), (x1, x2) -> x2));
-
-        Map<String, Category> categoryByName = catalog
-                .stream()
-                .map(CatalogExcel::getCategory)
-                .distinct()
-                .peek(System.out::println)
-                .map(categoryName -> categoryRepository.findByTitleIgnoreCase(categoryName)
-                        .orElseThrow())
-                .collect(Collectors.toMap(Category::getTitle, Function.identity(), (x1, x2) -> x2));
-
-        Map<String, Type> typeByName = catalog
-                .stream()
-                .filter(row -> StringUtils.hasText(row.getType()))
-                .distinct()
-                .map(row -> typeRepository.findByTitleIgnoreCase(row.getType())
-                        .orElseThrow())
-                .collect(Collectors.toMap(Type::getTitle, Function.identity(), (x1, x2) -> x2));
+//
+//        Map<String, Category> categoryByName = catalog
+//                .stream()
+//                .map(CatalogExcel::getCategory)
+//                .distinct()
+//                .peek(System.out::println)
+//                .map(categoryName -> categoryRepository.findByTitleIgnoreCase(categoryName)
+//                        .orElseThrow())
+//                .collect(Collectors.toMap(Category::getTitle, Function.identity(), (x1, x2) -> x2));
+//
+//        Map<String, Type> typeByName = catalog
+//                .stream()
+//                .filter(row -> StringUtils.hasText(row.getType()))
+//                .distinct()
+//                .map(row -> typeRepository.findByTitleIgnoreCase(row.getType())
+//                        .orElseThrow())
+//                .collect(Collectors.toMap(Type::getTitle, Function.identity(), (x1, x2) -> x2));
 
         catalog.stream()
                 .map(row -> new Product()
