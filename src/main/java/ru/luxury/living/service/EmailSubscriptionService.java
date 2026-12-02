@@ -23,8 +23,8 @@ public class EmailSubscriptionService {
         try {
             emailClient.subscribe(emailProperties.getKey(), email.getEmail());
         } catch (Exception exception) {
-            exception.printStackTrace();
-            throw new RuntimeException("Не удалось подписаться");
+//            exception.printStackTrace();
+//            throw new RuntimeException("Не удалось подписаться");
         }
         return emailSubscription;
     }
