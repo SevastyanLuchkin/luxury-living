@@ -50,11 +50,11 @@ public class CatalogController {
 
     @PutMapping
     @Transactional
-    public void upload(@RequestParam("file") MultipartFile file, @RequestParam(defaultValue = "0") int line) {
+    public int upload(@RequestParam("file") MultipartFile file, @RequestParam(defaultValue = "0") int line) {
         if (line < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "line должен быть неотрицательным");
         }
-        importCatalog(file, line);
+        return importCatalog(file, line);
     }
 
     @PostMapping
@@ -63,7 +63,7 @@ public class CatalogController {
         importCatalog(file, 0);
     }
 
-    private void importCatalog(MultipartFile file, int skippedRows) {
+    private int importCatalog(MultipartFile file, int skippedRows) {
         List<CatalogExcel> catalog = readCatalog(file, skippedRows);
         if (catalog.stream().anyMatch(row -> StringUtils.hasText(row.getArticle()))) {
             productRepository.lockCatalogImport();
@@ -100,6 +100,7 @@ public class CatalogController {
             imported++;
         }
         log.info("Импортировано товаров: {}, пропущено по артикулу: {}", imported, catalog.size() - imported);
+        return imported;
     }
 
     private List<CatalogExcel> readCatalog(MultipartFile file, int skippedRows) {
