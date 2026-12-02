@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.util.NumberToTextConverter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -111,9 +112,8 @@ public class CatalogController {
             List<CatalogExcel> catalog = Poiji.fromExcel(sheet, CatalogExcel.class, options.build());
             for (CatalogExcel row : catalog) {
                 Cell article = sheet.getRow(row.getRowIndex()).getCell(0);
-                if (article != null && article.getCellType() == CellType.NUMERIC
-                        && row.getArticle().matches("[0-9]{1,3}(,[0-9]{3})+")) {
-                    row.setArticle(row.getArticle().replace(",", ""));
+                if (article != null && article.getCellType() == CellType.NUMERIC) {
+                    row.setArticle(NumberToTextConverter.toText(article.getNumericCellValue()));
                 }
             }
             return catalog;

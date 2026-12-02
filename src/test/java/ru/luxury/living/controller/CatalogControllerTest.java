@@ -3,6 +3,8 @@ package ru.luxury.living.controller;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
@@ -39,13 +41,14 @@ class CatalogControllerTest {
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(
             new CatalogController(brands, categories, types, products)).build();
 
-    @Test
-    void postImportsNewTypeAndPreservesNumericAndTextArticlesAcrossEmptyRows() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"#,##0", "#,##0.00"})
+    void postImportsNewTypeAndPreservesNumericAndTextArticlesAcrossEmptyRows(String numericFormat) throws Exception {
         when(brands.save(any(Brand.class))).then(returnsFirstArg());
         when(categories.save(any(Category.class))).then(returnsFirstArg());
         when(types.save(any(Type.class))).then(returnsFirstArg());
 
-        mvc.perform(multipart("/catalog").file(catalogFile())).andExpect(status().isOk());
+        mvc.perform(multipart("/catalog").file(catalogFile(numericFormat))).andExpect(status().isOk());
 
         ArgumentCaptor<Product> saved = ArgumentCaptor.forClass(Product.class);
         verify(products, times(2)).save(saved.capture());
@@ -69,7 +72,7 @@ class CatalogControllerTest {
         when(brands.findByTitleIgnoreCase(brand.getTitle())).thenReturn(Optional.of(brand));
         when(categories.findByTitleIgnoreCase(category.getTitle())).thenReturn(Optional.of(category));
 
-        mvc.perform(multipart(HttpMethod.PUT, "/catalog").file(catalogFile()).param("line", "1"))
+        mvc.perform(multipart(HttpMethod.PUT, "/catalog").file(catalogFile("#,##0")).param("line", "1"))
                 .andExpect(status().isOk());
 
         ArgumentCaptor<Product> saved = ArgumentCaptor.forClass(Product.class);
@@ -96,7 +99,7 @@ class CatalogControllerTest {
         });
         when(brands.save(any(Brand.class))).then(returnsFirstArg());
         when(categories.save(any(Category.class))).then(returnsFirstArg());
-        MockMultipartFile file = catalogFile(" 001,234 ", null, "   ");
+        MockMultipartFile file = catalogFile("#,##0", " 001,234 ", null, "   ");
 
         mvc.perform(multipart("/catalog").file(file)).andExpect(status().isOk());
         assertEquals(List.of("Чаша", "Товар 2", "Товар 3"), importedTitles);
@@ -115,7 +118,7 @@ class CatalogControllerTest {
         verifyNoInteractions(products, brands, categories, types);
     }
 
-    private MockMultipartFile catalogFile(String... additionalArticles) throws IOException {
+    private MockMultipartFile catalogFile(String numericFormat, String... additionalArticles) throws IOException {
         try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
             var sheet = workbook.createSheet();
             Row header = sheet.createRow(0);
@@ -127,7 +130,7 @@ class CatalogControllerTest {
             Row first = sheet.createRow(1);
             first.createCell(0).setCellValue(2817041);
             var style = workbook.createCellStyle();
-            style.setDataFormat(workbook.createDataFormat().getFormat("#,##0"));
+            style.setDataFormat(workbook.createDataFormat().getFormat(numericFormat));
             first.getCell(0).setCellStyle(style);
             first.createCell(1).setCellValue("Блюдо");
             first.createCell(3).setCellValue("Сервировка");
