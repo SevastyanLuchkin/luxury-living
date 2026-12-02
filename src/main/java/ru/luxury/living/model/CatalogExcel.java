@@ -1,10 +1,14 @@
 package ru.luxury.living.model;
 
 import com.poiji.annotation.ExcelCell;
+import com.poiji.annotation.ExcelRow;
 import lombok.Data;
 
 @Data
 public class CatalogExcel {
+
+    @ExcelRow
+    private int rowIndex;
 
     @ExcelCell(0)
     private String article;

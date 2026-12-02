@@ -10,6 +10,13 @@ import ru.luxury.living.model.Product;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
+    // The transaction holds this lock until the imported products are visible to the next catalog upload.
+    @Query(value = "select 1 from pg_advisory_xact_lock(hashtext('luxury-living.catalog.import'))", nativeQuery = true)
+    void lockCatalogImport();
+
+    @Query(value = "select exists (select 1 from product where trim(article) = trim(:article))", nativeQuery = true)
+    boolean existsByCatalogArticle(String article);
+
     Page<Product> findAll(Specification<Product> specification, Pageable pageable);
 
     @Query("select p from Product p where lower(p.title) like lower(concat('%', :text,'%')) and p.active in (:states)")
